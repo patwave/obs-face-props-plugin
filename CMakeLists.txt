@@ -55,6 +55,8 @@ if(APPLE)
     PROPERTIES XCODE_ATTRIBUTE_LD_RUNPATH_SEARCH_PATHS "@loader_path/../Frameworks"
   )
 elseif(WIN32)
+  # windows.h définit sinon des macros min/max qui cassent std::min/std::max
+  target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE NOMINMAX)
   # onnxruntime.dll est chargée en différé depuis le dossier du plugin (voir yunet.cpp)
   target_link_options(${CMAKE_PROJECT_NAME} PRIVATE /DELAYLOAD:onnxruntime.dll)
   target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE delayimp)
