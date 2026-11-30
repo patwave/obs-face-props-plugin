@@ -36,10 +36,11 @@ cp -R build_macos/RelWithDebInfo/obs-face-props.plugin ~/Library/Application\ Su
 Puis relancer OBS. Journal : `~/Library/Application Support/obs-studio/logs/` (chercher `[obs-face-props]`).
 L'utilisateur teste les versions publiées : toujours pousser et confirmer « poussé, en ligne ».
 
-## État au 2026-11-30
+## État au 2026-11-30 (suite)
 
 - Mac : compilé, testé et validé dans OBS 32.0.4 par l'utilisateur.
 - Windows : CI verte (2e échec : la copie POST_BUILD de onnxruntime.dll passait avant le make_directory
   du rundir → créer le dossier d'abord) ; jamais testé sur une vraie machine.
-- Release 0.1.0 publiée (Latest) avec le .pkg macOS et le .zip Windows.
+- Release 0.2.0 publiée (Latest) : + nez de clown et tétine (ancres nez / bouche, désactivés par défaut).
+  Placement vérifié avec un banc d'essai (yunet.cpp + compositing PIL) sur un portrait, pas en direct.
 - Release manuelle « faceprop » et son tag supprimés avec l'accord de l'utilisateur.
