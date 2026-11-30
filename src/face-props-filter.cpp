@@ -24,19 +24,31 @@
 
 namespace {
 
+// Point du visage sur lequel l'accessoire est posé (l'orientation vient toujours des yeux).
+enum class Anchor { Eyes, Nose, Mouth };
+
 // Placement de chaque accessoire, en distances inter-yeux, réglé sur un portrait de test :
-// largeur, décalage vers le haut depuis le milieu des yeux, point de l'image posé sur l'ancre.
+// largeur, décalage vers le haut depuis l'ancre, point de l'image posé sur l'ancre.
 struct PropSpec {
 	const char *key;          // préfixe des réglages
+	const char *title;        // clé de traduction
 	const char *default_file; // dans data/props/
+	Anchor anchor;
+	bool default_on;
 	float width_factor, up_factor, pivot_x, pivot_y;
 };
 
 const PropSpec kProps[] = {
-	{"glasses", "props/glasses.png", 2.15f, 0.0f, 0.5f, 0.40f},
-	{"hat", "props/hat.png", 2.6f, 0.70f, 0.5f, 0.90f},
+	{"glasses", "Glasses", "props/glasses.png", Anchor::Eyes, true, 2.15f, 0.0f, 0.5f, 0.40f},
+	{"hat", "Hat", "props/hat.png", Anchor::Eyes, true, 2.6f, 0.70f, 0.5f, 0.90f},
+	{"nose", "ClownNose", "props/clown-nose.png", Anchor::Nose, false, 0.6f, 0.0f, 0.5f, 0.5f},
+	{"pacifier", "Pacifier", "props/pacifier.png", Anchor::Mouth, false, 1.3f, 0.0f, 0.5f, 0.34f},
 };
 constexpr int kNumProps = sizeof(kProps) / sizeof(kProps[0]);
+
+// ordre de dessin (indices dans kProps) : le chapeau d'abord, le nez par-dessus les lunettes
+constexpr int kDrawOrder[] = {1, 3, 0, 2};
+static_assert(sizeof(kDrawOrder) / sizeof(kDrawOrder[0]) == kNumProps, "kDrawOrder incomplet");
 
 constexpr uint64_t kHoldNs = 400'000'000ULL; // garde les accessoires 0,4 s si le visage disparaît
 
@@ -49,8 +61,8 @@ struct PropSlot {
 	bool loaded = false;
 };
 
-struct Eyes {
-	float x0, y0, x1, y1; // œil gauche et œil droit dans l'image, pixels de la source
+struct Landmarks {
+	float p[10]; // mêmes points que Face::kps, pixels de la source
 };
 
 struct FaceProps {
@@ -82,7 +94,7 @@ struct FaceProps {
 	PropSlot slots[kNumProps];
 	float smoothing = 0.5f;
 	bool debug = false;
-	std::vector<Eyes> smoothed;
+	std::vector<Landmarks> smoothed;
 	uint64_t last_seen = 0;
 };
 
@@ -203,7 +215,7 @@ void fp_defaults(obs_data_t *settings)
 {
 	for (const PropSpec &p : kProps) {
 		const std::string k = p.key;
-		obs_data_set_default_bool(settings, k.c_str(), true);
+		obs_data_set_default_bool(settings, k.c_str(), p.default_on);
 		obs_data_set_default_string(settings, (k + "_file").c_str(), "");
 		obs_data_set_default_double(settings, (k + "_scale").c_str(), 1.0);
 		obs_data_set_default_double(settings, (k + "_offset").c_str(), 0.0);
@@ -226,7 +238,6 @@ obs_properties_t *fp_properties(void *data)
 		}
 	}
 
-	const char *titles[kNumProps] = {"Glasses", "Hat"};
 	for (int i = 0; i < kNumProps; i++) {
 		const std::string k = kProps[i].key;
 		obs_properties_t *g = obs_properties_create();
@@ -235,7 +246,7 @@ obs_properties_t *fp_properties(void *data)
 		obs_properties_add_float_slider(g, (k + "_scale").c_str(), obs_module_text("Size"), 0.3, 3.0, 0.05);
 		obs_properties_add_float_slider(g, (k + "_offset").c_str(), obs_module_text("Height"), -2.0, 2.0,
 						0.05);
-		obs_properties_add_group(props, k.c_str(), obs_module_text(titles[i]), OBS_GROUP_CHECKABLE, g);
+		obs_properties_add_group(props, k.c_str(), obs_module_text(kProps[i].title), OBS_GROUP_CHECKABLE, g);
 	}
 
 	obs_properties_add_float_slider(props, "smoothing", obs_module_text("Smoothing"), 0.0, 0.95, 0.05);
@@ -352,29 +363,39 @@ void update_smoothing(FaceProps *f)
 	if (f->smoothed.size() != faces.size()) {
 		f->smoothed.resize(faces.size());
 		for (size_t i = 0; i < faces.size(); i++)
-			f->smoothed[i] = {faces[i].kps[0], faces[i].kps[1], faces[i].kps[2], faces[i].kps[3]};
+			std::copy(faces[i].kps, faces[i].kps + 10, f->smoothed[i].p);
 		return;
 	}
-	for (size_t i = 0; i < faces.size(); i++) {
-		Eyes &e = f->smoothed[i];
-		const float *p = faces[i].kps;
-		e.x0 += (p[0] - e.x0) * k;
-		e.y0 += (p[1] - e.y0) * k;
-		e.x1 += (p[2] - e.x1) * k;
-		e.y1 += (p[3] - e.y1) * k;
-	}
+	for (size_t i = 0; i < faces.size(); i++)
+		for (int n = 0; n < 10; n++)
+			f->smoothed[i].p[n] += (faces[i].kps[n] - f->smoothed[i].p[n]) * k;
 }
 
-void draw_prop(const PropSlot &s, const PropSpec &spec, const Eyes &e)
+void draw_prop(const PropSlot &s, const PropSpec &spec, const Landmarks &lm)
 {
-	const float dx = e.x1 - e.x0, dy = e.y1 - e.y0;
+	const float *p = lm.p;
+	const float dx = p[2] - p[0], dy = p[3] - p[1];
 	const float d = std::sqrt(dx * dx + dy * dy);
 	if (d < 2.f)
 		return;
 	const float a = std::atan2(dy, dx);
 	const float upx = std::sin(a), upy = -std::cos(a);
 	const float up = (spec.up_factor + s.offset) * d;
-	const float ax = (e.x0 + e.x1) / 2 + upx * up, ay = (e.y0 + e.y1) / 2 + upy * up;
+	float bx, by;
+	switch (spec.anchor) {
+	case Anchor::Nose:
+		bx = p[4];
+		by = p[5];
+		break;
+	case Anchor::Mouth:
+		bx = (p[6] + p[8]) / 2;
+		by = (p[7] + p[9]) / 2;
+		break;
+	default:
+		bx = (p[0] + p[2]) / 2;
+		by = (p[1] + p[3]) / 2;
+	}
+	const float ax = bx + upx * up, ay = by + upy * up;
 	const float w = spec.width_factor * s.scale * d;
 	const float h = w * (float)s.image.cy / (float)s.image.cx;
 
@@ -447,13 +468,12 @@ void fp_render(void *data, gs_effect_t *)
 	gs_enable_blending(true);
 	gs_blend_function(GS_BLEND_SRCALPHA, GS_BLEND_INVSRCALPHA);
 
-	// le chapeau d'abord, les lunettes par-dessus
-	for (int i = kNumProps - 1; i >= 0; i--) {
+	for (int i : kDrawOrder) {
 		const PropSlot &s = f->slots[i];
 		if (!s.enabled || !s.loaded)
 			continue;
-		for (const Eyes &e : f->smoothed)
-			draw_prop(s, kProps[i], e);
+		for (const Landmarks &lm : f->smoothed)
+			draw_prop(s, kProps[i], lm);
 	}
 	if (f->debug)
 		draw_debug(f);

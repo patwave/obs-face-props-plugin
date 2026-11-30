@@ -1,6 +1,6 @@
 # Face Props pour OBS
 
-Un **filtre OBS** qui pose des lunettes, un chapeau ou tes propres images sur les visages,
+Un **filtre OBS** qui pose des lunettes, un chapeau, un nez de clown, une tétine ou tes propres images sur les visages,
 et les fait suivre la tête. Il marche sur n'importe quelle source : navigateur, webcam, capture de fenêtre, vidéo…
 
 ## Installer
@@ -17,13 +17,13 @@ La première fois, macOS bloque le paquet parce qu'il n'est pas signé par un d�
 ## Utiliser
 
 1. Clic droit sur la source qui montre le visage → **Filtres**.
-2. Sous *Filtres d'effets*, clique sur **+** → **Face Props (lunettes, chapeau…)**.
+2. Sous *Filtres d'effets*, clique sur **+** → **Face Props (lunettes, chapeau, nez…)**.
 
-Les lunettes et le chapeau apparaissent. Dans les réglages du filtre :
+Les lunettes et le chapeau apparaissent ; le nez de clown et la tétine sont à cocher dans les réglages du filtre :
 
 | Réglage | Effet |
 |---------|-------|
-| **Lunettes** / **Chapeau** (case à cocher) | affiche ou masque l'accessoire |
+| **Lunettes** / **Chapeau** / **Nez de clown** / **Tétine** (case à cocher) | affiche ou masque l'accessoire |
 | Image | ta propre image (PNG transparent conseillé) ; vide = image par défaut |
 | Taille | agrandit ou réduit l'accessoire |
 | Décalage vertical | monte ou descend l'accessoire |
