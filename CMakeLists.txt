@@ -64,7 +64,10 @@ elseif(WIN32)
   add_custom_command(
     TARGET ${CMAKE_PROJECT_NAME}
     POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${ORT_DLL}" "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>"
+    # make_directory d'abord : cette commande passe avant celle de helpers.cmake, et copier vers un
+    # dossier inexistant crée un FICHIER rundir/<config>, ce qui fait échouer la suite.
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${ORT_DLL}" "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/"
     VERBATIM
   )
 endif()
