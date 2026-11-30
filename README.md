@@ -25,6 +25,7 @@ Les lunettes et le chapeau apparaissent ; le nez de clown et la tétine sont à 
 |---------|-------|
 | **Lunettes** / **Chapeau** / **Nez de clown** / **Tétine** (case à cocher) | affiche ou masque l'accessoire |
 | Image | ta propre image (PNG transparent conseillé) ; vide = image par défaut |
+| Image par défaut | revient à l'image fournie avec le plugin |
 | Taille | agrandit ou réduit l'accessoire |
 | Décalage vertical | monte ou descend l'accessoire |
 | Lissage | plus haut = mouvements plus doux, mais plus de retard |

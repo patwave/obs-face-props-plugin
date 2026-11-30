@@ -225,6 +225,21 @@ void fp_defaults(obs_data_t *settings)
 	obs_data_set_default_bool(settings, "debug", false);
 }
 
+// Le champ chemin d'OBS est en lecture seule : ce bouton est le seul moyen de revenir à l'image par défaut.
+template<int I> bool reset_image(obs_properties_t *, obs_property_t *, void *data)
+{
+	auto *f = static_cast<FaceProps *>(data);
+	if (!f)
+		return false;
+	obs_data_t *settings = obs_source_get_settings(f->source);
+	obs_data_set_string(settings, (std::string(kProps[I].key) + "_file").c_str(), "");
+	obs_source_update(f->source, settings);
+	obs_data_release(settings);
+	return true; // rafraîchit l'affichage du champ
+}
+constexpr obs_property_clicked_t kResetImage[] = {reset_image<0>, reset_image<1>, reset_image<2>, reset_image<3>};
+static_assert(sizeof(kResetImage) / sizeof(kResetImage[0]) == kNumProps, "kResetImage incomplet");
+
 obs_properties_t *fp_properties(void *data)
 {
 	auto *f = static_cast<FaceProps *>(data);
@@ -243,6 +258,7 @@ obs_properties_t *fp_properties(void *data)
 		obs_properties_t *g = obs_properties_create();
 		obs_properties_add_path(g, (k + "_file").c_str(), obs_module_text("Image"), OBS_PATH_FILE,
 					"Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)", nullptr);
+		obs_properties_add_button(g, (k + "_reset").c_str(), obs_module_text("DefaultImage"), kResetImage[i]);
 		obs_properties_add_float_slider(g, (k + "_scale").c_str(), obs_module_text("Size"), 0.3, 3.0, 0.05);
 		obs_properties_add_float_slider(g, (k + "_offset").c_str(), obs_module_text("Height"), -2.0, 2.0,
 						0.05);

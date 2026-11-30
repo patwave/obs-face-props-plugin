@@ -38,7 +38,7 @@
     },
     "name": "obs-face-props",
     "displayName": "Face Props",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "author": "patwave",
     "website": "https://github.com/patwave/obs-face-props-plugin",
     "email": ""
