@@ -41,6 +41,7 @@ L'utilisateur teste les versions publiées : toujours pousser et confirmer « po
 - Mac : compilé, testé et validé dans OBS 32.0.4 par l'utilisateur.
 - Windows : CI verte (2e échec : la copie POST_BUILD de onnxruntime.dll passait avant le make_directory
   du rundir → créer le dossier d'abord) ; jamais testé sur une vraie machine.
-- Release 0.2.0 publiée (Latest) : + nez de clown et tétine (ancres nez / bouche, désactivés par défaut).
+- Release 0.2.1 publiée (Latest) : bouton « Image par défaut » par accessoire (le champ chemin
+  d'OBS est en lecture seule). 0.2.0 : + nez de clown et tétine (ancres nez / bouche, désactivés par défaut).
   Placement vérifié avec un banc d'essai (yunet.cpp + compositing PIL) sur un portrait, pas en direct.
 - Release manuelle « faceprop » et son tag supprimés avec l'accord de l'utilisateur.
