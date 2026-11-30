@@ -36,11 +36,11 @@ cp -R build_macos/RelWithDebInfo/obs-face-props.plugin ~/Library/Application\ Su
 Puis relancer OBS. Journal : `~/Library/Application Support/obs-studio/logs/` (chercher `[obs-face-props]`).
 L'utilisateur teste les versions publiées : toujours pousser et confirmer « poussé, en ligne ».
 
-## État au 2026-11-29
+## État au 2026-11-30
 
 - Mac : compilé, testé et validé dans OBS 32.0.4 par l'utilisateur.
-- Windows : premier échec CI (min/max) corrigé par NOMINMAX, en attente de confirmation CI ; jamais testé sur une vraie machine.
-- À faire : quand la CI de `main` est verte → `git tag 0.1.0 && git push origin 0.1.0`, attendre la CI,
-  puis publier la release brouillon (`gh release edit 0.1.0 --draft=false`).
-- L'utilisateur a créé à la main une release « faceprop » (tag `faceprop`, sources seules) : proposer de la
-  supprimer (avec son accord) une fois la 0.1.0 publiée.
+- Windows : CI verte (2e échec : la copie POST_BUILD de onnxruntime.dll passait avant le make_directory
+  du rundir → créer le dossier d'abord) ; jamais testé sur une vraie machine.
+- Release 0.1.0 publiée (Latest) avec le .pkg macOS et le .zip Windows.
+- L'utilisateur a créé à la main une release « faceprop » (tag `faceprop`, sources seules) : à supprimer
+  seulement avec son accord.
